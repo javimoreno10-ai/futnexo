@@ -150,4 +150,74 @@ fixedMobileBackground.textContent=`
  .fn-v2-photo-bg{position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:100vw!important;height:100vh!important;height:100lvh!important;max-height:none!important;background-attachment:scroll!important;background-position:center center!important;background-size:cover!important;transform:translateZ(0);backface-visibility:hidden;will-change:transform;pointer-events:none!important}
 }
 `;document.head.append(fixedMobileBackground);
+const holidayActive=()=>Date.now()>=Date.parse('2026-12-01T00:00:00+01:00')&&Date.now()<Date.parse('2027-01-06T00:00:00+01:00');
+const holidayInitial=holidayActive();
+setInterval(()=>{if(holidayActive()!==holidayInitial)location.reload();},15000);
+if(holidayInitial){
+/* Vista previa navideña: exclusivamente rama de pruebas. */
+const previewStyle=document.createElement('style');previewStyle.textContent=`
+.fn-preview-sale{margin:12px auto 20px;width:calc(100% - 24px);max-width:1320px;box-sizing:border-box;text-align:center;padding:15px 10px;background:radial-gradient(ellipse at top,#be2536,#740912 75%);border:1px solid #e9c36c;border-radius:16px;color:#fff;box-shadow:0 4px 20px #0004}.fn-preview-sale b{color:#ffe1a0;display:block;font-size:clamp(20px,3vw,32px);margin:4px}.fn-preview-sale small{color:#ffe1a0}.fn-preview-price{display:flex;flex-direction:column;gap:4px}.fn-preview-price del{font-size:12px;color:#aabbd0}.fn-preview-price strong{color:#75e6a0!important;font-size:20px}.fn-preview-label{color:#ffe2a0;background:#941b29;border-radius:5px;padding:3px 6px;font-size:10px;font-weight:bold;align-self:flex-start}.fn-volume-promo{border-color:#b99a59!important}.fn-volume-grid>div{background:#143e2d!important;border-color:#a98e50!important}.fn-volume-grid strong{color:#ffdc89!important}
+`;document.head.append(previewStyle);
+const sale=document.createElement('section');sale.className='fn-preview-sale';sale.innerHTML='<small>🎄 FUTNEXO · CHRISTMAS SALE 🎄</small><b>HASTA UN 45 % DE DESCUENTO</b><div>🎁 Envío GRATIS desde 2 prendas</div><small>Del 1 de diciembre al 5 de enero</small>';const promo=document.querySelector('main .fn-volume-promo');if(promo)promo.before(sale);else favPanel.after(sale);
+/* Decoración de temporada. */
+document.documentElement.classList.add('fn-holiday-theme');
+const holidayCSS=document.createElement('style');holidayCSS.textContent=`
+.fn-holiday-theme body{background-image:radial-gradient(ellipse at 8% 12%,#12402a55,transparent 38%),radial-gradient(ellipse at 94% 35%,#75122338,transparent 37%)!important;background-color:#080f1b!important}
+.fn-holiday-theme header.fn-search-header{border-bottom:1px solid #b7a067!important}
+.fn-holiday-theme .brand-fn-icon{position:relative;isolation:isolate}
+.fn-holiday-hat{position:absolute;width:29px;height:25px;left:-9px;top:-12px;pointer-events:none;z-index:2;transform:rotate(-22deg)}
+.fn-holiday-garland{height:18px;overflow:hidden;background:linear-gradient(180deg,#0a251b,#194e32 60%,transparent);position:relative;pointer-events:none;display:flex;justify-content:space-around;align-items:flex-start;padding:0 8px;box-sizing:border-box}
+.fn-holiday-garland:before{content:"";position:absolute;inset:0 0 8px;background:repeating-linear-gradient(145deg,transparent 0 8px,#327447 9px 11px,transparent 12px 16px),repeating-linear-gradient(35deg,transparent 0 10px,#22623a 11px 14px,transparent 15px 20px);opacity:.75}
+.fn-holiday-garland i{position:relative;display:block;width:6px;height:6px;border-radius:50%;margin-top:6px;background:#ffcf75;box-shadow:0 0 8px 2px #ffce6577}
+.fn-holiday-garland i:nth-child(3n){background:#ff465d;box-shadow:0 0 8px 2px #ff465d88}
+.fn-holiday-garland i:nth-child(3n+1){background:#68eea0;box-shadow:0 0 8px 2px #68eea077}
+.fn-holiday-garland i:nth-child(even){margin-top:11px}
+.fn-holiday-theme .hero h1>span{color:#6cdb91!important}
+.fn-holiday-theme .hero .btn-primary{background:linear-gradient(135deg,#c82739,#8f1426)!important;border-color:#df6871!important}
+.fn-holiday-theme .hero-art-label{background:#145333!important;border-color:#75a981!important}
+.fn-holiday-theme .hero-art .art-front{box-shadow:0 -5px 0 #eef7ff,0 0 22px #a3e6c528}
+.fn-holiday-theme .legacy-collection,.fn-holiday-theme [data-fn-product-id]{border-color:#4d775e!important}
+.fn-holiday-theme .legacy-collection:nth-child(odd),.fn-holiday-theme [data-fn-product-id]:nth-child(odd){border-color:#8b4551!important}
+.fn-holiday-theme .legacy-collection:hover,.fn-holiday-theme [data-fn-product-id]:hover{border-color:#d9b768!important}
+.fn-holiday-theme .legacy-collection{box-shadow:inset 0 3px 0 #e5f3ff25}
+.fn-holiday-theme .fn-preview-sale{background:radial-gradient(ellipse at 15% 10%,#d02b3d55,transparent 45%),linear-gradient(105deg,#8b1020,#102a25 52%,#8b1020)!important;box-shadow:0 0 20px #b4913c22,inset 0 3px 0 #f1f8ffaf}
+.fn-holiday-theme .fn-preview-sale b{letter-spacing:.025em}
+.fn-holiday-theme .fn-preview-price small{color:#a9c8b5}
+.fn-holiday-theme .fn-cart-dialog{border-color:#568a69!important}
+.fn-holiday-theme .fn-cart-inner{background:radial-gradient(ellipse at 100% 0%,#234b35,transparent 58%),#0d1b30!important}
+.fn-holiday-theme .fn-cart-inner .fn-total{border-color:#63c38d!important}
+.fn-holiday-theme #discount,.fn-holiday-theme #applied-percent,.fn-holiday-theme #total{color:#75e6a0!important}
+.fn-holiday-theme .footer{border-top:1px solid #bca16c!important}
+.fn-holiday-foot{font-weight:700;text-align:center;color:#e9ca85;padding:12px 8px;background:linear-gradient(90deg,#64122255,#15432b88,#64122255);border-top:1px solid #bca16c44;font-size:13px}
+.fn-holiday-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20}
+.fn-holiday-snow i{position:absolute;top:-22px;color:#e5f4ff;opacity:var(--o);font:normal var(--s) Arial,sans-serif;animation:fn-holiday-fall var(--d) linear infinite;animation-delay:var(--delay);text-shadow:0 0 5px #cae6ff77}
+@keyframes fn-holiday-fall{0%{transform:translate3d(0,-25px,0) rotate(0deg)}100%{transform:translate3d(var(--drift),calc(100vh + 45px),0) rotate(130deg)}}
+.fn-holiday-detail{display:block;color:#ffe0a0;font-size:12px;font-weight:750;letter-spacing:.08em;margin:0 auto 6px;text-transform:uppercase}
+@media(max-width:760px){.fn-holiday-garland{height:13px}.fn-holiday-garland i:nth-child(n+23){display:none}.fn-holiday-hat{width:22px;height:19px;left:-5px;top:-9px}.fn-holiday-snow i:nth-child(n+15){display:none}.fn-holiday-detail{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.fn-holiday-snow{display:none}}
+`;document.head.append(holidayCSS);
+const hatAnchor=header.querySelector('.brand-fn-icon');if(hatAnchor){const hat=document.createElement('span');hat.className='fn-holiday-hat';hat.setAttribute('aria-hidden','true');hat.innerHTML='<svg viewBox="0 0 36 30" width="100%" height="100%"><path d="M5 22Q8 1 23 3Q30 5 29 15L24 12L28 23Z" fill="#c91f34" stroke="#ff6c76"/><path d="M5 21Q16 18 29 21L30 26Q15 24 4 27Z" fill="#f5f8ff"/><circle cx="29" cy="14" r="4.5" fill="#fff"/></svg>';hatAnchor.append(hat);}
+const garland=document.createElement('div');garland.className='fn-holiday-garland';garland.setAttribute('aria-hidden','true');for(let n=0;n<38;n++)garland.append(document.createElement('i'));header.after(garland);
+const snow=document.createElement('div');snow.className='fn-holiday-snow';snow.setAttribute('aria-hidden','true');for(let n=0;n<30;n++){const flake=document.createElement('i');flake.textContent=n%4===0?'❄':'•';flake.style.left=((n*37+11)%100)+'%';flake.style.setProperty('--s',(n%4===0?11:5+n%4)+'px');flake.style.setProperty('--o',String(.18+(n%5)*.07));flake.style.setProperty('--d',(12+n%9*2)+'s');flake.style.setProperty('--delay',(-n*1.7)+'s');flake.style.setProperty('--drift',(n%2?35:-35)+'px');snow.append(flake);}document.body.append(snow);
+const pageName=location.pathname.split('/').pop().replace('.html','')||'index';const details={index:'✦ Una Navidad llena de fútbol ✦',clubes:'⚽ Regala los colores de tu equipo',selecciones:'❄ La pasión no tiene fronteras',retro:'✦ Una Navidad de leyendas',nba:'🏀 Navidad sobre la cancha',chandals:'❄ Abrígate con tus colores', 'guia-tallas':'🎁 Encuentra la talla perfecta para tu regalo',pedido:'🎁 Prepara tu pedido de Navidad',carrito:'🎁 Tus regalos de Navidad'};const detail=document.createElement('span');detail.className='fn-holiday-detail';detail.textContent=details[pageName]||'✦ Especial Navidad FutNexo ✦';sale.prepend(detail);
+const footer=document.querySelector('footer');if(footer){const note=document.createElement('div');note.className='fn-holiday-foot';note.textContent='❄  FUTNEXO · FELICES FIESTAS  ❄';footer.prepend(note);}
+
+
+
+/* Estadio fijo a pantalla completa durante todo el recorrido de Inicio. */
+if(/^\/(?:index\.html)?$/.test(location.pathname)){
+ const stadiumStyle=document.createElement('style');
+ stadiumStyle.textContent=`
+ html.fn-holiday-stadium{background:#080f1b!important}
+ html.fn-holiday-stadium.fn-v2-photo body{background:transparent!important;isolation:isolate}
+ .fn-holiday-stadium .fn-v2-photo-bg{display:none!important}.fn-holiday-stadium .fn-stadium-backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,12,22,.36),rgba(5,12,22,.55)),url('https://futnexo.pages.dev/navidad-estadio.png') center center/cover no-repeat}
+ .fn-holiday-stadium main,.fn-holiday-stadium .hero,.fn-holiday-stadium #colecciones,.fn-holiday-stadium #como-comprar,.fn-holiday-stadium .fn-launch-info{background:transparent!important}
+ .fn-holiday-stadium .hero-copy,.fn-holiday-stadium .section-heading,.fn-holiday-stadium .fn-launch-info h2{text-shadow:0 2px 8px #030812,0 0 18px #030812}
+ @media(max-width:760px){.fn-holiday-stadium .fn-stadium-backdrop{background-position:center center}}
+ `;document.head.append(stadiumStyle);
+ const stadiumImage=new Image();stadiumImage.onload=()=>{const backdrop=document.createElement('div');backdrop.className='fn-stadium-backdrop';backdrop.setAttribute('aria-hidden','true');document.body.prepend(backdrop);document.documentElement.classList.add('fn-holiday-stadium');};stadiumImage.src='https://futnexo.pages.dev/navidad-estadio.png';
+}
+
+
+}
 })();

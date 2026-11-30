@@ -101,15 +101,17 @@ function calc(){
  const message=shirtsOnly?'Descuento promocional aplicado. Precio sujeto a validación final antes de confirmar el pedido.':review?'Este pedido requiere confirmación de precio; no se aplica descuento.':eligibleUnits<2?'Añade otra prenda elegible para acceder a la promoción.':appliedPercent+0.01<tier?'El descuento depende de la combinación de productos.':'Descuento por cantidad aplicado.';
  return{units,normal:baseCents/100,extras:extrasCents/100,ship:shipCents/100,total:(full-discountCents)/100,discount:discountCents/100,eligibleUnits,excludedUnits,tier,appliedPercent,message};
 }
-const PRIVATE_QUOTE_URL='https://futnexo-calculo-privado.vercel.app/api/cotizar';
+const isChristmas=()=>Date.now()>=Date.parse('2026-12-01T00:00:00+01:00')&&Date.now()<Date.parse('2027-01-06T00:00:00+01:00');
+const quoteTypes=()=>isChristmas()?['Fan','Retro','Player','Infantil','Adulto','NBA','Media cremallera','Cremallera larga','Entrenamiento']:['Fan','Retro','Player','NBA','Media cremallera','Cremallera larga','Entrenamiento'];
+const privateQuoteUrl=()=>isChristmas()?'https://futnexo-navidad-pruebas.vercel.app/api/cotizar':'https://futnexo-calculo-privado.vercel.app/api/cotizar';
 let verifiedQuote=null,verifiedKey='',quoteRequest=0;
-function quoteKey(){return JSON.stringify(cart.map(x=>({type:x.type,quantity:x.quantity,personalized:!!x.personalized,patch:!!x.patch,shortsAdded:!!x.shortsAdded,shortsPersonalized:!!x.shortsPersonalized,shortsChild:!!x.shortsChild,shortsNumber:x.shortsNumber||''})))}
+function quoteKey(){return (isChristmas()?'navidad:':'habitual:')+JSON.stringify(cart.map(x=>({type:x.type,quantity:x.quantity,personalized:!!x.personalized,patch:!!x.patch,shortsAdded:!!x.shortsAdded,shortsPersonalized:!!x.shortsPersonalized,shortsChild:!!x.shortsChild,shortsNumber:x.shortsNumber||''})))}
 function updateVerifiedQuote(){
  const key=quoteKey(),request=++quoteRequest;
  verifiedQuote=null;verifiedKey='';
  if(!cart.length)return;
 
- if(cart.some(x=>!['Fan','Retro','Player','NBA','Media cremallera','Cremallera larga','Entrenamiento'].includes(x.type))){
+ if(cart.some(x=>!quoteTypes().includes(x.type))){
   $('offer-msg').textContent='Precio sujeto a confirmación para esta categoría.';
   return;
  }
@@ -117,7 +119,7 @@ function updateVerifiedQuote(){
  $('total').textContent='Calculando…';
  $('discount').textContent='—';
  $('applied-percent').textContent='—';
- fetch(PRIVATE_QUOTE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:cart.map(x=>({type:x.type,quantity:x.quantity,personalized:!!x.personalized,patch:!!x.patch,shortsAdded:!!x.shortsAdded,shortsPersonalized:!!x.shortsPersonalized,shortsChild:!!x.shortsChild}))})})
+ fetch(privateQuoteUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:cart.map(x=>({type:x.type,quantity:x.quantity,personalized:!!x.personalized,patch:!!x.patch,shortsAdded:!!x.shortsAdded,shortsPersonalized:!!x.shortsPersonalized,shortsChild:!!x.shortsChild}))})})
  .then(async response=>{const data=await response.json();if(!response.ok)throw Error(data.error||'Cotización no disponible');return data})
  .then(data=>{
   if(request!==quoteRequest||key!==quoteKey())return;
@@ -145,7 +147,7 @@ function makeItem(){const p=selected();if(!p)return{error:'Selecciona una prenda
 $('add').addEventListener('click',()=>{let it=makeItem();if(it.error){$('add-status').textContent=it.error;$('add-status').classList.add('error');return};let units=cart.reduce((s,x)=>s+x.quantity,0)-(editIndex>=0?cart[editIndex].quantity:0);if(units+it.quantity>80){$('add-status').textContent='Máximo 80 prendas por solicitud.';return}if(editIndex>=0)cart[editIndex]=it;else cart.push(it);resetEdit();$('add-status').classList.remove('error');$('add-status').textContent='Producto añadido al carrito. Revisa la imagen, los detalles y el total.';render();const status=$('add-status');status.replaceChildren(document.createTextNode('Producto añadido. '));const go=document.createElement('a');go.href='pedido.html?vista=carrito#solicitud';go.textContent='Ir al carrito →';status.append(go);});
 $('clear').addEventListener('click',()=>{if(cart.length&&!window.confirm('¿Quieres vaciar el carrito?'))return;cart=[];resetEdit();render();});
 function message(){const d=verifiedKey===quoteKey()&&verifiedQuote?{total:verifiedQuote.total,message:verifiedQuote.notice}:{total:0,message:'Precio pendiente de cotización privada.'};return 'SOLICITUD FUTNEXO — PENDIENTE DE CONFIRMACIÓN\n\n'+cart.map((x,i)=>{const p=byId.get(x.id);const base=location.href.startsWith('http')?location.href:'https://futnexo.futnexo.workers.dev/pedido.html';const url=new URL('pedido.html?ref='+encodeURIComponent(p.id),base).href;return (i+1)+'. '+p.name+' ('+p.category+')\nReferencia: '+p.id+'\nDescripción: '+p.description+'\nTemporada: '+p.season+' | Modelo: '+p.model+'\nVersión: '+x.type+' | Talla: '+x.size+' | Unidades: '+x.quantity+'\nPersonalización: '+(x.personalized?x.name+' #'+x.number:'No')+' | Parche: '+(x.patch?(x.patchDescription||'Por confirmar'):'No')+'\nPantalón: '+(x.shortsAdded?'Añadido (+10 €/ud.)':x.shortsChild?'Infantil':'No')+' | Dorsal pantalón: '+(x.shortsPersonalized?x.shortsNumber+(x.shortsChild?' (gratis)':' (+1,50 €/ud.)'):'No')+'\nFicha: '+url;}).join('\n\n')+'\n\nIMPORTE ORIENTATIVO: '+(verifiedKey===quoteKey()&&verifiedQuote?money(d.total):'Pendiente de confirmar')+'\n'+d.message+'\n\nNOMBRE/ALIAS: '+$('customer').value.trim()+'\nINSTAGRAM PARA CONTACTO: '+$('contact').value.trim()+'\nEMAIL: '+$('customer-email').value.trim()+'\nOBSERVACIONES: '+$('notes').value.trim()+'\n\nEl cliente acepta continuar por Instagram. Disponibilidad, precio final y pago pendientes de confirmación.';}
-function validate(){if(cart.length&&cart.every(x=>['Fan','Retro','Player','NBA','Media cremallera','Cremallera larga','Entrenamiento'].includes(x.type))&&!(verifiedQuote&&verifiedKey===quoteKey())){$('copy-status').textContent='Espera a que se calcule el total antes de enviar el pedido.';$('copy-status').classList.add('error');return false;}if(!cart.length){$('copy-status').textContent='Añade al menos una prenda antes de enviar.';$('copy-status').classList.add('error');$('add').focus();return false;}const ig=$('contact');ig.value=ig.value.trim();if(!/^@?[A-Za-z0-9._]{1,30}$/.test(ig.value)){ig.setCustomValidity('Introduce un usuario de Instagram válido, sin espacios.');}else ig.setCustomValidity('');const form=$('order-form');if(!form.checkValidity()){form.reportValidity();return false;}return true;}
+function validate(){if(cart.length&&cart.every(x=>quoteTypes().includes(x.type))&&!(verifiedQuote&&verifiedKey===quoteKey())){$('copy-status').textContent='Espera a que se calcule el total antes de enviar el pedido.';$('copy-status').classList.add('error');return false;}if(!cart.length){$('copy-status').textContent='Añade al menos una prenda antes de enviar.';$('copy-status').classList.add('error');$('add').focus();return false;}const ig=$('contact');ig.value=ig.value.trim();if(!/^@?[A-Za-z0-9._]{1,30}$/.test(ig.value)){ig.setCustomValidity('Introduce un usuario de Instagram válido, sin espacios.');}else ig.setCustomValidity('');const form=$('order-form');if(!form.checkValidity()){form.reportValidity();return false;}return true;}
 $('contact').addEventListener('input',()=>{$('contact').setCustomValidity('')});
 const ORDER_URL='https://futnexo-pedidos.vercel.app/api/pedido';
 const sending=new WeakSet(), sent=new WeakMap();
